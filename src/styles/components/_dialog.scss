@@ -1,0 +1,144 @@
+// 导入变量和混合器
+@use '../variables' as *;
+@use '../mixins' as *;
+
+// 对话框样式
+.dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: $bg-overlay;
+  @include flex-center;
+  z-index: 1000;
+  padding: $spacing-xl;
+
+  @include mobile {
+    padding: $spacing-md;
+  }
+}
+
+.dialog {
+  @include card;
+  width: 400px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: $shadow-medium;
+
+  @include mobile {
+    width: 100%;
+    padding: $spacing-lg;
+  }
+
+  h3 {
+    margin: 0 0 $spacing-xl 0;
+    color: $text-primary;
+    font-size: $font-lg;
+
+    @include mobile {
+      font-size: $font-md;
+      margin-bottom: $spacing-lg;
+    }
+  }
+}
+
+// 表单样式
+.form-group {
+  margin-bottom: $spacing-lg;
+
+  label {
+    display: block;
+    margin-bottom: $spacing-xs;
+    font-weight: 500;
+    color: $text-primary;
+    font-size: $font-sm;
+
+    @include mobile {
+      font-size: $font-xs;
+    }
+
+    // 复选框标签样式
+    &:has(input[type='checkbox']) {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+
+      input[type='checkbox'] {
+        margin-right: $spacing-sm;
+        transform: scale(1.1);
+
+        @include mobile {
+          transform: scale(1);
+        }
+      }
+    }
+  }
+
+  input[type='text'],
+  select {
+    width: 100%;
+    padding: $spacing-sm $spacing-md;
+    border: 1px solid $border-light;
+    border-radius: $radius-medium;
+    font-size: $font-sm;
+    box-sizing: border-box;
+    transition: all $transition-fast;
+
+    @include mobile {
+      padding: $spacing-xs $spacing-sm;
+      font-size: $font-xs;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+      box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+    }
+  }
+
+  select {
+    cursor: pointer;
+    background-color: $bg-white;
+  }
+}
+
+// 字符计数器
+.character-count {
+  font-size: $font-xs;
+  color: $text-muted;
+  text-align: right;
+  margin-top: $spacing-xs;
+}
+
+// 对话框按钮
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-md;
+  margin-top: $spacing-xxl;
+
+  @include mobile {
+    flex-direction: column-reverse;
+    gap: $spacing-sm;
+  }
+
+  button {
+    @include button-base;
+    padding: $spacing-sm $spacing-lg;
+
+    @include mobile {
+      width: 100%;
+      padding: $spacing-md;
+    }
+
+    &[type='button'] {
+      @include button-secondary;
+    }
+
+    &[type='submit'] {
+      @include button-primary;
+    }
+  }
+}

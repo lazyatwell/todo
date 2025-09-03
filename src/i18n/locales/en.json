@@ -1,0 +1,58 @@
+{
+  "app": {
+    "title": "Todo Quadrant Management"
+  },
+  "toolbar": {
+    "addTodo": "+ Add Todo",
+    "export": "Export",
+    "import": "Import",
+    "clear": "Clear",
+    "language": "Language"
+  },
+  "quadrants": {
+    "urgentImportant": "Urgent & Important",
+    "urgentNotImportant": "Urgent but Not Important",
+    "notUrgentImportant": "Not Urgent but Important",
+    "notUrgentNotImportant": "Not Urgent & Not Important"
+  },
+  "axis": {
+    "important": "Important",
+    "notImportant": "Not Important",
+    "urgent": "Urgent",
+    "notUrgent": "Not Urgent"
+  },
+  "dialog": {
+    "addTodo": "Add Todo",
+    "todoName": "Todo Name:",
+    "todoNamePlaceholder": "Please enter todo name",
+    "todoCategory": "Todo Category:",
+    "todoCompleted": "Is this todo completed?",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "messages": {
+    "clearConfirm": "Are you sure you want to clear all Todo data? This operation cannot be undone.",
+    "deleteConfirm": "Are you sure you want to delete this Todo?",
+    "importConfirm": "Are you sure you want to import this data? This will overwrite all current Todo data.",
+    "exportError": "Failed to export data, please try again later.",
+    "importError": "Failed to import data, please check if the file format is correct.",
+    "importFormatError": "The imported file format is incorrect.",
+    "duplicateDetected": "Duplicate todos detected and automatically cleaned",
+    "duplicateFound": "Found duplicate todo ID: {{id}}, removed",
+    "loadError": "Error loading local storage data:",
+    "saveError": "Error saving data to local storage:"
+  },
+  "languages": {
+    "zh": "中文",
+    "en": "English"
+  },
+  "hints": {
+    "dragTitle": "Long Press to Drag",
+    "dragDescription": "Long press on any task to drag it to other quadrants"
+  },
+  "actions": {
+    "delete": "Delete",
+    "swipeToDelete": "Swipe to Delete",
+    "longPressMenu": "Long Press Menu"
+  }
+}

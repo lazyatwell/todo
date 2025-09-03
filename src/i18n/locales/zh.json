@@ -1,0 +1,58 @@
+{
+  "app": {
+    "title": "Todo 四象限管理"
+  },
+  "toolbar": {
+    "addTodo": "+ 新增Todo",
+    "export": "导出",
+    "import": "导入",
+    "clear": "清空",
+    "language": "语言"
+  },
+  "quadrants": {
+    "urgentImportant": "紧急且重要",
+    "urgentNotImportant": "紧急但不重要",
+    "notUrgentImportant": "不紧急但重要",
+    "notUrgentNotImportant": "不紧急且不重要"
+  },
+  "axis": {
+    "important": "重要",
+    "notImportant": "不重要",
+    "urgent": "紧急",
+    "notUrgent": "不紧急"
+  },
+  "dialog": {
+    "addTodo": "新增Todo",
+    "todoName": "Todo名称：",
+    "todoNamePlaceholder": "请输入Todo名称",
+    "todoCategory": "Todo分类：",
+    "todoCompleted": "当前Todo是否完成",
+    "cancel": "取消",
+    "confirm": "确定"
+  },
+  "messages": {
+    "clearConfirm": "确定要清除所有Todo数据吗？此操作不可撤销。",
+    "deleteConfirm": "确定要删除这个Todo吗？",
+    "importConfirm": "确定要导入这些数据吗？这将覆盖当前的所有Todo数据。",
+    "exportError": "导出数据失败，请稍后重试。",
+    "importError": "导入数据失败，请检查文件格式是否正确。",
+    "importFormatError": "导入的文件格式不正确。",
+    "duplicateDetected": "检测到重复todo，已自动清理",
+    "duplicateFound": "发现重复的todo ID: {{id}}，已移除",
+    "loadError": "加载本地存储数据时出错:",
+    "saveError": "保存数据到本地存储时出错:"
+  },
+  "languages": {
+    "zh": "中文",
+    "en": "English"
+  },
+  "hints": {
+    "dragTitle": "长按拖拽",
+    "dragDescription": "长按任务项可以拖拽到其他象限"
+  },
+  "actions": {
+    "delete": "删除",
+    "swipeToDelete": "左滑删除",
+    "longPressMenu": "长按菜单"
+  }
+}

@@ -1,0 +1,80 @@
+// 导入变量和混合器
+@use '../variables' as *;
+@use '../mixins' as *;
+
+// 移动端拖拽提示样式
+.mobile-drag-hint {
+  position: fixed;
+  bottom: $spacing-xl;
+  left: $spacing-md;
+  right: $spacing-md;
+  z-index: 1001;
+  animation: slideUp 0.3s ease-out;
+  
+  @include desktop {
+    display: none; // 桌面端隐藏
+  }
+}
+
+.mobile-drag-hint-content {
+  background-color: $primary-color;
+  color: white;
+  padding: $spacing-lg;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-heavy;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  position: relative;
+}
+
+.hint-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.hint-text {
+  flex: 1;
+  
+  p {
+    margin: 0;
+    font-size: $font-sm;
+    line-height: 1.4;
+    
+    &:first-child {
+      margin-bottom: $spacing-xs;
+    }
+  }
+  
+  strong {
+    font-weight: bold;
+  }
+}
+
+.hint-close {
+  position: absolute;
+  top: $spacing-sm;
+  right: $spacing-sm;
+  background: none;
+  border: none;
+  color: white;
+  font-size: $font-lg;
+  cursor: pointer;
+  padding: $spacing-xs;
+  opacity: 0.8;
+  
+  &:hover {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
