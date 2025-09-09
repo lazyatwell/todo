@@ -26,7 +26,7 @@
 // 坐标轴样式
 .x-axis {
   position: absolute;
-  top: 50%;
+  top: calc(50% + 20px);
   left: 40px;
   right: 40px;
   height: 2px;
@@ -97,7 +97,7 @@
 
 .x-axis-label {
   position: absolute;
-  top: 50%;
+  top: calc(50% + 20px);
   transform: translateY(-50%);
   font-weight: bold;
   color: $axis-x-color;
