@@ -1,136 +1,291 @@
-
-// 导入变量和混合器
-@use '../variables' as *;
 @use '../mixins' as *;
 
-// 坐标系样式
-.coordinate-system {
-  width: 100%;
-  height: 100%;
-  position: relative;
+.board-overview {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 12px;
+  background-color: var(--primary);
+  background-image: linear-gradient(105deg, #ffffffcd, #ffffff9e);
+}
+.overview-actions,
+.overview-stats,
+.task-counts,
+.task-counts div,
+.task-counts dt {
+  display: flex;
+  align-items: center;
+}
+.overview-actions {
+  gap: 14px;
+  p {
+    display: none;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    @include wide-desktop {
+      display: block;
+    }
+  }
+}
+.overview-add {
+  height: 38px;
+  padding-inline: 13px;
+  color: white;
+  background: var(--foreground);
+  box-shadow:
+    inset 0 1px 0 #ffffff30,
+    0 2px 3px #10182028;
+  &:hover {
+    background: color-mix(in srgb, var(--foreground) 85%, var(--primary));
+  }
+}
+.overview-stats {
+  gap: clamp(12px, 2vw, 24px);
+  margin-inline-start: auto;
+}
+.task-counts {
+  gap: clamp(10px, 1.6vw, 20px);
+  margin: 0;
+  div {
+    gap: 7px;
+  }
+  dt {
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .pending-dot {
+    border: 1.5px solid currentColor;
+  }
+  .done-dot {
+    background: currentColor;
+  }
+}
+.task-counts dd,
+.task-progress strong {
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.task-progress {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  padding: 80px 40px 40px 40px;
-  box-sizing: border-box;
-
-  @include mobile {
-    padding: 120px 20px 20px 20px;
-    // 在移动端改为垂直布局
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, 1fr);
-    gap: $spacing-md;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 105px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  strong {
+    text-align: end;
   }
 }
-
-// 坐标轴样式
-.x-axis {
-  position: absolute;
-  top: calc(50% + 20px);
-  left: 40px;
-  right: 40px;
-  height: 2px;
-  background-color: $axis-x-color;
-  z-index: 5;
-
-  @include mobile {
-    display: none; // 在移动端隐藏坐标轴
+.progress-track {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border);
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ring);
+    transition: width 180ms var(--ease-out);
   }
+}
+.matrix {
+  margin-top: 14px;
+  @include desktop {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+}
+.matrix-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 2px 8px;
+}
+.matrix-heading h1,
+.axis-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.matrix-heading h1 {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+.axis-key {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+.coordinate-system {
+  display: grid;
+  @include desktop {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: 'Q2 Q1' 'Q3 Q4';
+  gap: 18px;
+}
 
-  // X轴正方向箭头（右端）
-  &::after {
-    content: '';
+.matrix-axes {
+  display: none;
+}
+
+@include wide-desktop {
+  .coordinate-system {
+    position: relative;
+    gap: 32px 40px;
+  }
+  .axis-key {
+    display: none;
+  }
+  .matrix-axes {
+    display: block;
     position: absolute;
-    right: -8px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 0;
-    height: 0;
-    border-left: 8px solid $axis-x-color;
-    border-top: 4px solid transparent;
-    border-bottom: 4px solid transparent;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
   }
-}
-
-.y-axis {
-  position: absolute;
-  left: 50%;
-  top: 80px;
-  bottom: 40px;
-  width: 2px;
-  background-color: $axis-y-color;
-  z-index: 5;
-
-  @include mobile {
-    display: none; // 在移动端隐藏坐标轴
-  }
-
-  // Y轴正方向箭头（上端）
-  &::after {
-    content: '';
+  .matrix-axis {
     position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-bottom: 8px solid $axis-y-color;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
+    background: currentColor;
+    color: var(--ring);
+    &::after {
+      content: '';
+      position: absolute;
+      border: 5px solid transparent;
+    }
+    span {
+      position: absolute;
+      white-space: nowrap;
+      background: var(--background);
+      color: var(--muted-foreground);
+      font-size: 11px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+  }
+  .x-axis {
+    inset: 50% 8px auto 0;
+    height: 2px;
+    translate: 0 -50%;
+    &::after {
+      top: 50%;
+      left: 100%;
+      translate: 0 -50%;
+      border-left: 8px solid currentColor;
+      border-right: 0;
+    }
+    span {
+      top: 50%;
+      translate: 0 -50%;
+      padding-inline: 7px;
+    }
+    .axis-low {
+      left: 12px;
+    }
+    .axis-high {
+      right: 10px;
+    }
+  }
+  .y-axis {
+    inset: 8px auto 0 50%;
+    width: 2px;
+    translate: -50% 0;
+    &::after {
+      bottom: 100%;
+      left: 50%;
+      translate: -50% 0;
+      border-bottom: 8px solid currentColor;
+      border-top: 0;
+    }
+    span {
+      left: 50%;
+      translate: -50% 0;
+      writing-mode: vertical-rl;
+      padding-inline: 6px;
+    }
+    .axis-high {
+      top: 10px;
+    }
+    .axis-low {
+      bottom: 10px;
+    }
   }
 }
 
-// 坐标轴标签
-.axis-labels {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  z-index: 6;
-
-  @include mobile {
-    display: none; // 在移动端隐藏坐标轴标签
+@include mobile {
+  .coordinate-system {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'Q1' 'Q2' 'Q3' 'Q4';
+    gap: 14px;
+  }
+  .axis-key {
+    display: none;
   }
 }
-
-.x-axis-label {
-  position: absolute;
-  top: calc(50% + 20px);
-  transform: translateY(-50%);
-  font-weight: bold;
-  color: $axis-x-color;
-  font-size: $font-sm;
-  background-color: rgba(255, 255, 255, 0.9);
-  padding: $spacing-xs $spacing-sm;
-  border-radius: $radius-medium;
-
-  &.left {
-    left: 50px;
+@include compact {
+  .board-overview {
+    gap: 6px;
+    padding: 8px;
   }
-
-  &.right {
-    right: 50px;
+  .overview-add {
+    height: 40px;
+    padding-inline: 9px;
+    gap: 5px;
   }
-}
-
-.y-axis-label {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  font-weight: bold;
-  color: $axis-y-color;
-  font-size: $font-sm;
-  background-color: rgba(255, 255, 255, 0.9);
-  padding: $spacing-xs $spacing-sm;
-  border-radius: $radius-medium;
-
-  &.top {
-    top: 90px;
+  .task-counts dt,
+  .task-progress {
+    font-size: 11px;
   }
-
-  &.bottom {
-    bottom: 50px;
+  .overview-stats,
+  .task-counts {
+    gap: clamp(5px, 2vw, 10px);
+  }
+  .task-counts div,
+  .task-progress {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 1px;
+  }
+  .task-progress {
+    min-width: 0;
+    padding-inline-start: 6px;
+  }
+  .task-counts i,
+  .progress-track {
+    display: none;
   }
 }

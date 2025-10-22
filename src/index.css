@@ -1,68 +1,61 @@
+@import 'tailwindcss' source('./');
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+  --primary: #5ec6ff;
+  --foreground: color-mix(in srgb, var(--primary) 15%, #14181b);
+  --primary-foreground: var(--foreground);
+  --background: color-mix(in srgb, var(--primary) 7%, #fafaf9);
+  --card: color-mix(in srgb, var(--primary) 2%, white);
+  --accent: color-mix(in srgb, var(--primary) 22%, #f2f3f3);
+  --muted-foreground: color-mix(in srgb, var(--primary) 12%, #485055);
+  --border: color-mix(in srgb, var(--primary) 16%, #d4d8db);
+  --input: color-mix(in srgb, var(--primary) 18%, #969ea3);
+  --ring: color-mix(in srgb, var(--primary) 36%, var(--foreground));
+  --primary-border: color-mix(in srgb, var(--primary) 62%, var(--foreground));
+  --destructive: #ac4038;
+  --ease-out: cubic-bezier(0.22, 0.72, 0.19, 1);
+  --row-height: 46px;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+@theme inline {
+  --font-sans:
+    'DM Sans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    min-width: 320px;
+    min-height: 100vh;
   }
-  a:hover {
-    color: #747bff;
+  button,
+  [role='menuitem'],
+  [role='option'] {
+    cursor: pointer;
   }
-  button {
-    background-color: #f9f9f9;
+  ::selection {
+    color: var(--primary-foreground);
+    background: var(--primary);
   }
 }

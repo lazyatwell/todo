@@ -1,13 +1,36 @@
 {
-  "app": {
-    "title": "Todo 四象限管理"
-  },
+  "app": { "title": "Todo" },
   "toolbar": {
-    "addTodo": "+ 新增Todo",
-    "export": "导出",
-    "import": "导入",
-    "clear": "清空",
-    "language": "语言"
+    "addTodo": "新增任务",
+    "data": "数据管理",
+    "export": "导出备份",
+    "import": "导入备份",
+    "clear": "清空看板",
+    "language": "界面语言",
+    "theme": "主题色"
+  },
+  "themes": {
+    "ivory": "暖白",
+    "peach": "蜜桃橙",
+    "sky": "天蓝",
+    "mint": "薄荷青"
+  },
+  "board": {
+    "overview": "任务总览",
+    "instructions": "拖动任务，调整顺序或更换象限。",
+    "pending": "待处理",
+    "morePending": "更多待办",
+    "completed": "已完成",
+    "progress": "完成率",
+    "quadrants": "全部任务",
+    "addHere": "在此添加任务",
+    "taskCount": "{{count}} 项任务"
+  },
+  "strategies": {
+    "do": "立即行动",
+    "plan": "计划安排",
+    "delegate": "委派处理",
+    "defer": "暂缓处理"
   },
   "quadrants": {
     "urgentImportant": "紧急且重要",
@@ -16,43 +39,41 @@
     "notUrgentNotImportant": "不紧急且不重要"
   },
   "axis": {
-    "important": "重要",
+    "columns": "重要性向右递增",
+    "directions": "重要性向右递增，紧急程度向上递增",
     "notImportant": "不重要",
+    "important": "重要",
     "urgent": "紧急",
     "notUrgent": "不紧急"
   },
   "dialog": {
-    "addTodo": "新增Todo",
-    "todoName": "Todo名称：",
-    "todoNamePlaceholder": "请输入Todo名称",
-    "todoCategory": "Todo分类：",
-    "todoCompleted": "当前Todo是否完成",
+    "addTodo": "新增任务",
+    "todoName": "任务名称",
+    "todoNamePlaceholder": "写下要完成的事",
+    "todoCategory": "所属象限",
+    "todoCompleted": "标记为已完成",
     "cancel": "取消",
-    "confirm": "确定"
+    "confirm": "添加任务",
+    "ok": "确定"
   },
   "messages": {
-    "clearConfirm": "确定要清除所有Todo数据吗？此操作不可撤销。",
-    "deleteConfirm": "确定要删除这个Todo吗？",
-    "importConfirm": "确定要导入这些数据吗？这将覆盖当前的所有Todo数据。",
-    "exportError": "导出数据失败，请稍后重试。",
-    "importError": "导入数据失败，请检查文件格式是否正确。",
-    "importFormatError": "导入的文件格式不正确。",
-    "duplicateDetected": "检测到重复todo，已自动清理",
-    "duplicateFound": "发现重复的todo ID: {{id}}，已移除",
-    "loadError": "加载本地存储数据时出错:",
-    "saveError": "保存数据到本地存储时出错:"
+    "clearConfirm": "将移除四个象限中的全部任务。此操作无法撤销。",
+    "deleteConfirm": "删除「{{name}}」？此操作无法撤销。",
+    "importConfirm": "备份中的任务将替换当前看板的全部内容。",
+    "exportError": "导出备份失败，请稍后重试。",
+    "importError": "无法读取备份，请检查文件是否为有效的 JSON。",
+    "importFormatError": "文件格式与任务备份不符。",
+    "duplicateDetected": "已移除重复的任务。",
+    "duplicateFound": "已移除重复的任务 ID {{id}}。"
   },
-  "languages": {
-    "zh": "中文",
-    "en": "English"
-  },
-  "hints": {
-    "dragTitle": "长按拖拽",
-    "dragDescription": "长按任务项可以拖拽到其他象限"
-  },
+  "hints": { "dragDescription": "长按任务名称，可拖动到其他象限。" },
   "actions": {
-    "delete": "删除",
-    "swipeToDelete": "左滑删除",
-    "longPressMenu": "长按菜单"
+    "addInQuadrant": "在「{{quadrant}}」中新增任务",
+    "close": "关闭",
+    "delete": "删除任务",
+    "deleteTask": "删除「{{name}}」",
+    "complete": "完成「{{name}}」",
+    "reopen": "将「{{name}}」恢复为待办",
+    "move": "移动「{{name}}」"
   }
 }

@@ -14,5 +14,18 @@ export const QUADRANT_LABEL_KEYS = {
   [QUADRANTS.NOT_URGENT_NOT_IMPORTANT]: 'quadrants.notUrgentNotImportant',
 }
 
+export const QUADRANT_DETAILS = {
+  [QUADRANTS.URGENT_IMPORTANT]: { code: 'Q1', action: 'strategies.do' },
+  [QUADRANTS.URGENT_NOT_IMPORTANT]: {
+    code: 'Q2',
+    action: 'strategies.delegate',
+  },
+  [QUADRANTS.NOT_URGENT_NOT_IMPORTANT]: {
+    code: 'Q3',
+    action: 'strategies.defer',
+  },
+  [QUADRANTS.NOT_URGENT_IMPORTANT]: { code: 'Q4', action: 'strategies.plan' },
+}
+
 // 本地存储键名
 export const STORAGE_KEY = 'todo-quadrant-data'

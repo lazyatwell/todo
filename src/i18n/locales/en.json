@@ -1,58 +1,82 @@
 {
-  "app": {
-    "title": "Todo Quadrant Management"
-  },
+  "app": { "title": "Priority matrix" },
   "toolbar": {
-    "addTodo": "+ Add Todo",
-    "export": "Export",
-    "import": "Import",
-    "clear": "Clear",
-    "language": "Language"
+    "addTodo": "New task",
+    "data": "Manage data",
+    "export": "Export backup",
+    "import": "Import backup",
+    "clear": "Clear board",
+    "language": "Interface language",
+    "theme": "Theme color"
+  },
+  "themes": {
+    "ivory": "Warm ivory",
+    "peach": "Peach",
+    "sky": "Sky blue",
+    "mint": "Mint teal"
+  },
+  "board": {
+    "overview": "Task overview",
+    "instructions": "Drag tasks to reorder them or move them between quadrants.",
+    "pending": "To do",
+    "morePending": "More to do",
+    "completed": "Completed",
+    "progress": "Complete",
+    "quadrants": "All tasks",
+    "addHere": "Add a task here",
+    "taskCount_one": "{{count}} task",
+    "taskCount_other": "{{count}} tasks"
+  },
+  "strategies": {
+    "do": "Do now",
+    "plan": "Schedule",
+    "delegate": "Delegate",
+    "defer": "Defer"
   },
   "quadrants": {
-    "urgentImportant": "Urgent & Important",
-    "urgentNotImportant": "Urgent but Not Important",
-    "notUrgentImportant": "Not Urgent but Important",
-    "notUrgentNotImportant": "Not Urgent & Not Important"
+    "urgentImportant": "Urgent & important",
+    "urgentNotImportant": "Urgent, less important",
+    "notUrgentImportant": "Important, less urgent",
+    "notUrgentNotImportant": "Less urgent & less important"
   },
   "axis": {
+    "columns": "Importance increases to the right",
+    "directions": "Importance increases to the right, and urgency increases upwards",
+    "notImportant": "Less important",
     "important": "Important",
-    "notImportant": "Not Important",
     "urgent": "Urgent",
-    "notUrgent": "Not Urgent"
+    "notUrgent": "Less urgent"
   },
   "dialog": {
-    "addTodo": "Add Todo",
-    "todoName": "Todo Name:",
-    "todoNamePlaceholder": "Please enter todo name",
-    "todoCategory": "Todo Category:",
-    "todoCompleted": "Is this todo completed?",
+    "addTodo": "New task",
+    "todoName": "Task name",
+    "todoNamePlaceholder": "What needs to get done?",
+    "todoCategory": "Quadrant",
+    "todoCompleted": "Mark as completed",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Add task",
+    "ok": "OK"
   },
   "messages": {
-    "clearConfirm": "Are you sure you want to clear all Todo data? This operation cannot be undone.",
-    "deleteConfirm": "Are you sure you want to delete this Todo?",
-    "importConfirm": "Are you sure you want to import this data? This will overwrite all current Todo data.",
-    "exportError": "Failed to export data, please try again later.",
-    "importError": "Failed to import data, please check if the file format is correct.",
-    "importFormatError": "The imported file format is incorrect.",
-    "duplicateDetected": "Duplicate todos detected and automatically cleaned",
-    "duplicateFound": "Found duplicate todo ID: {{id}}, removed",
-    "loadError": "Error loading local storage data:",
-    "saveError": "Error saving data to local storage:"
-  },
-  "languages": {
-    "zh": "中文",
-    "en": "English"
+    "clearConfirm": "This removes every task in all four quadrants. This action cannot be undone.",
+    "deleteConfirm": "Delete “{{name}}”? This action cannot be undone.",
+    "importConfirm": "The tasks in this backup will replace everything on your current board.",
+    "exportError": "The backup could not be exported. Please try again.",
+    "importError": "The backup could not be read. Please check that it is a valid JSON file.",
+    "importFormatError": "This file does not match the task backup format.",
+    "duplicateDetected": "Duplicate tasks were removed.",
+    "duplicateFound": "Removed duplicate task ID {{id}}."
   },
   "hints": {
-    "dragTitle": "Long Press to Drag",
-    "dragDescription": "Long press on any task to drag it to other quadrants"
+    "dragDescription": "Hold a task name and drag it to another quadrant."
   },
   "actions": {
-    "delete": "Delete",
-    "swipeToDelete": "Swipe to Delete",
-    "longPressMenu": "Long Press Menu"
+    "addInQuadrant": "Add a task to {{quadrant}}",
+    "close": "Close",
+    "delete": "Delete task",
+    "deleteTask": "Delete {{name}}",
+    "complete": "Complete {{name}}",
+    "reopen": "Reopen {{name}}",
+    "move": "Move {{name}}"
   }
 }

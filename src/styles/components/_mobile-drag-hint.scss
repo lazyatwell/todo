@@ -1,80 +1,33 @@
-// 导入变量和混合器
-@use '../variables' as *;
-@use '../mixins' as *;
-
-// 移动端拖拽提示样式
 .mobile-drag-hint {
   position: fixed;
-  bottom: $spacing-xl;
-  left: $spacing-md;
-  right: $spacing-md;
-  z-index: 1001;
-  animation: slideUp 0.3s ease-out;
-  
-  @include desktop {
-    display: none; // 桌面端隐藏
-  }
-}
-
-.mobile-drag-hint-content {
-  background-color: $primary-color;
-  color: white;
-  padding: $spacing-lg;
-  border-radius: $radius-xl;
-  box-shadow: $shadow-heavy;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100% - 26px);
   display: flex;
   align-items: center;
-  gap: $spacing-md;
-  position: relative;
-}
-
-.hint-icon {
-  font-size: 24px;
-  flex-shrink: 0;
-}
-
-.hint-text {
-  flex: 1;
-  
-  p {
-    margin: 0;
-    font-size: $font-sm;
-    line-height: 1.4;
-    
-    &:first-child {
-      margin-bottom: $spacing-xs;
-    }
-  }
-  
-  strong {
-    font-weight: bold;
-  }
-}
-
-.hint-close {
-  position: absolute;
-  top: $spacing-sm;
-  right: $spacing-sm;
-  background: none;
-  border: none;
+  gap: 8px;
+  padding: 6px 6px 6px 13px;
+  border: 1px solid #ffffff38;
+  border-radius: 11px;
+  background: var(--foreground);
   color: white;
-  font-size: $font-lg;
-  cursor: pointer;
-  padding: $spacing-xs;
-  opacity: 0.8;
-  
-  &:hover {
-    opacity: 1;
+  box-shadow: 0 5px 20px #14181b30;
+  font-size: 12px;
+  animation: menu-in 180ms var(--ease-out);
+  > svg {
+    color: var(--primary);
+    width: 16px;
+    flex-shrink: 0;
   }
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(100%);
-    opacity: 0;
+  button {
+    color: #fff;
+    width: 30px;
+    height: 30px;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+  button:hover {
+    background: #ffffff20;
   }
 }

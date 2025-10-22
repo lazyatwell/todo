@@ -1,316 +1,221 @@
-// 导入变量和混合器
-@use '../variables' as *;
 @use '../mixins' as *;
 
-// Todo项目样式
-.todo-item {
+.sortable-row {
   position: relative;
-  width: 100%;
-  box-sizing: border-box;
+  height: var(--row-height);
   min-width: 0;
-  overflow: hidden; // 隐藏滑动删除按钮
-  
-  @include mobile {
-    // 移动端触摸优化
-    touch-action: pan-y; // 允许垂直滚动，禁用水平滑动的默认行为
-    user-select: none; // 禁用文本选择
-    -webkit-touch-callout: none; // 禁用iOS长按菜单
-    -webkit-user-select: none; // 禁用文本选择（Safari）
+  border-radius: 9px;
+  &[data-dragging='true'] {
+    opacity: 0.28;
   }
-
-  // 滑动状态
-  &.swiped {
-    .todo-main-content {
-      background-color: #ffe6e6;
-    }
+  &[data-arriving='true'] {
+    opacity: 0;
+    pointer-events: none;
   }
 }
-
-// 主要内容区域
-.todo-main-content {
-  display: flex;
-  align-items: center;
-  padding: $spacing-sm $spacing-md;
-  margin-bottom: $spacing-sm;
-  background-color: #f9f9f9;
-  border: 1px solid #e0e0e0;
-  border-radius: $radius-medium;
-  transition: all $transition-fast;
-  width: 100%;
-  box-sizing: border-box;
+.swipe-frame {
   position: relative;
-  
-  @include mobile {
-    padding: $spacing-md $spacing-sm; // 增加垂直内边距，便于触摸
-    margin-bottom: $spacing-sm;
-    font-size: $font-xs;
-    position: relative; // 为拖拽图标定位
-    
-    // 添加拖拽提示图标
-    &::after {
-      content: "⋮⋮";
-      position: absolute;
-      right: $spacing-sm;
-      top: 50%;
-      transform: translateY(-50%);
-      color: $text-muted;
-      font-size: $font-lg;
-      opacity: 0.5;
-      pointer-events: none;
-    }
+  border-radius: inherit;
+}
+.swipe-frame[data-swiped='true'] {
+  overflow: hidden;
+  background: var(--destructive);
+  .todo-card {
+    transform: translateX(-48px);
   }
-
-  &:hover {
-    background-color: #f0f0f0;
-    border-color: $border-medium;
+  .row-delete {
+    visibility: hidden;
   }
 }
-
-// 已完成的todo样式
-.todo-item.completed .todo-main-content {
-  opacity: 0.6;
-  background-color: $bg-primary;
-
-  .todo-name {
-    text-decoration: line-through;
-    color: $text-muted;
-  }
-}
-
-// 拖拽覆盖层样式
-.todo-item.dragging-overlay .todo-main-content {
-  background-color: $bg-white;
-  box-shadow: $shadow-heavy;
-  border: 2px solid $primary-color;
-  border-radius: $radius-large;
-  opacity: 0.95;
-  z-index: 1000;
-  // transform: rotate(5deg); // 轻微旋转效果
-  
-  @include mobile {
-    // transform: rotate(3deg) scale(1.05); // 移动端更明显的视觉反馈
-    transform: scale(1.05); // 移动端更明显的视觉反馈
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
-  }
-
-  .todo-content {
-    cursor: grabbing;
-    
-    @include mobile {
-      cursor: default;
-    }
-  }
-}
-
-// 桌面端删除按钮
-.delete-button.desktop {
-  position: absolute;
-  right: $spacing-sm;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
-  border: none;
-  background-color: #ff4444;
-  color: white;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 16px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.8;
-  transition: all $transition-fast;
-  z-index: 10;
-
-  &:hover {
-    opacity: 1;
-    background-color: #cc0000;
-    transform: translateY(-50%) scale(1.1);
-  }
-
-  &:active {
-    transform: translateY(-50%) scale(0.95);
-  }
-}
-
-// 移动端滑动删除按钮
-.swipe-delete-button {
+.swipe-delete {
+  touch-action: manipulation;
   position: absolute;
   right: 0;
-  top: 0;
-  bottom: 0;
-  width: 80px;
-  background-color: #ff4444;
+  inset-block: 0;
+  height: 100%;
+  width: 48px;
+}
+.todo-card {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: $font-sm;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background-color $transition-fast;
-  margin-bottom: $spacing-sm;
-
-  &:hover {
-    background-color: #cc0000;
-  }
-
-  &:active {
-    background-color: #aa0000;
-  }
-}
-
-// 移动端长按菜单
-.mobile-menu {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: $bg-white;
-  border-radius: $radius-medium;
-  box-shadow: $shadow-heavy;
-  z-index: 1000;
-  overflow: hidden;
-  min-width: 120px;
-  margin-top: $spacing-xs;
-
-  .mobile-menu-item {
-    display: block;
-    width: 100%;
-    padding: $spacing-sm $spacing-md;
-    border: none;
-    background: none;
-    text-align: center;
-    font-size: $font-sm;
-    cursor: pointer;
-    transition: background-color $transition-fast;
-
-    &.delete {
-      color: #ff4444;
-      font-weight: bold;
-
-      &:hover {
-        background-color: #ffe6e6;
-      }
-    }
-
-    &.cancel {
-      color: $text-muted;
-      border-top: 1px solid #eee;
-
-      &:hover {
-        background-color: #f5f5f5;
-      }
-    }
-
-    &:active {
-      background-color: #e0e0e0;
-    }
-  }
-}
-
-// Checkbox容器
-.checkbox-container {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  margin-right: 10px;
-  padding: 2px;
-  border-radius: 2px;
-  transition: background-color $transition-fast;
-
-  @include mobile {
-    margin-right: $spacing-xs;
-  }
-
-  &:hover {
-    background-color: rgba($primary-color, 0.1);
-  }
-}
-
-// Todo内容区域
-.todo-content {
-  flex: 1;
-  cursor: grab;
+  gap: 9px;
+  position: relative;
+  width: 100%;
+  height: var(--row-height);
   min-width: 0;
-  overflow: hidden;
-
+  padding: 0 5px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: 0 1px 2px #14181b0c;
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 160ms,
+    background-color 160ms,
+    box-shadow 160ms;
+  [data-slot='checkbox'] {
+    position: relative;
+  }
+  [data-slot='checkbox']::before {
+    content: '';
+    position: absolute;
+    inset: -7px -4px;
+  }
+  &[data-completed='true'] {
+    background: var(--background);
+    .todo-name {
+      color: var(--muted-foreground);
+      text-decoration: line-through;
+      text-decoration-color: var(--input);
+    }
+    [data-slot='checkbox'],
+    .preview-check {
+      border-color: var(--primary-border);
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+  }
+}
+.sortable-row .todo-card:is(:hover, :focus-within) {
+  border-color: var(--tone);
+  background-color: color-mix(in srgb, var(--tone-line) 64%, var(--card));
+  box-shadow: inset 3px 0 var(--tone);
+  .todo-name {
+    color: var(--foreground);
+    text-decoration-color: var(--muted-foreground);
+  }
+}
+.todo-drag {
+  flex: 1;
+  justify-content: space-between;
+  min-width: 0;
+  height: calc(var(--row-height) - 6px);
+  padding: 0 2px;
+  color: var(--foreground);
+  text-align: start;
+  cursor: grab;
+  touch-action: pan-y;
   &:active {
     cursor: grabbing;
+    scale: 1;
   }
-  
-  @include mobile {
-    cursor: default; // 移动端不显示grab光标
-    // 增加触摸目标大小
-    padding: $spacing-xs 0;
-    
-    &:active {
-      cursor: default;
-    }
-  }
-}
-
-// Checkbox样式
-.todo-checkbox {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
-  appearance: none;
-  border: 2px solid $border-medium;
-  border-radius: $radius-small;
-  background-color: $bg-white;
-  position: relative;
-  transition: all $transition-fast;
-  
-  @include mobile {
-    width: 16px;
-    height: 16px;
-  }
-
-  &:checked {
-    background-color: $text-muted;
-    border-color: $text-muted;
-    
-    &::after {
-      content: '✓';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      color: white;
-      font-size: 12px;
-      font-weight: bold;
-    }
-  }
-
   &:hover {
-    border-color: $primary-color;
+    background: transparent;
+    color: var(--foreground);
   }
 }
-
-// Todo名称
 .todo-name {
-  flex: 1;
-  font-size: $font-sm;
-  color: $text-primary;
   min-width: 0;
-  line-height: 1.4;
-  // 文本省略
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  
-  @include mobile {
-    font-size: $font-xs;
-    line-height: 1.3;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+}
+.drag-grip {
+  color: var(--muted-foreground);
+  opacity: 0.3;
+}
+.row-delete {
+  width: 34px;
+  height: 34px;
+  color: var(--muted-foreground);
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+  &:hover,
+  &:focus-visible {
+    background: #fae6df;
+    color: #a23b2d;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .row-delete {
+    opacity: 0;
+    transition:
+      opacity 150ms,
+      color 150ms,
+      background 150ms;
+  }
+  .todo-card:hover,
+  .todo-card:focus-within,
+  .task-stack[data-expanded='true'] {
+    .row-delete,
+    .drag-grip {
+      opacity: 1;
+    }
+  }
+}
+@media (any-pointer: fine) {
+  :root:has(.sortable-row[data-dragging='true']) {
+    &,
+    & * {
+      cursor: grabbing;
+    }
+  }
+}
+.todo-preview {
+  padding-right: 13px;
+  gap: 11px;
+}
+.todo-preview .todo-name {
+  flex: 1;
+}
+.todo-preview > svg {
+  color: var(--muted-foreground);
+}
+.preview-check {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--input);
+  border-radius: 6px;
+  background: var(--card);
+}
+.todo-flight,
+.drag-overlay {
+  pointer-events: none;
+  .todo-card {
+    border-color: var(--tone-line);
+    box-shadow:
+      0 12px 30px -12px #14181b59,
+      0 1px 5px #14181b12;
+  }
+}
+.todo-flight {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  will-change: transform;
+}
+.todo-flight .todo-card {
+  height: 100%;
+}
+.drag-overlay {
+  transform: rotate(-1deg);
+}
+.check-indicator {
+  animation: check-in 160ms var(--ease-out);
+}
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-// 被拖拽项目的占位符样式
-.sortable-ghost {
-  opacity: 0.5;
-  background-color: #f0f0f0;
-  border-style: dashed;
+@include mobile {
+  .row-delete {
+    width: 44px;
+    height: 42px;
+  }
 }

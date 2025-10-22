@@ -1,229 +1,293 @@
-// 导入变量和混合器
-@use '../variables' as *;
 @use '../mixins' as *;
 
-// 象限样式
 .quadrant {
-  @include card;
-  border: 1px solid $border-light;
-  overflow-x: hidden;
-  overflow-y: auto;
-  height: calc(50vh - 60px);
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  position: relative;
-  @include custom-scrollbar;
-
-  @include mobile {
-    height: calc(25vh - 40px);
-    min-height: 200px;
-    margin-bottom: $spacing-md;
-    padding: $spacing-md;
-  }
-
-  // 象限边框样式和移动端顺序
-  &.top-left {
-    border-right: none;
-    border-bottom: none;
-
-    @include mobile {
-      border: 1px solid $border-light;
-      order: 1; // URGENT_IMPORTANT 排第一
-    }
-  }
-
-  &.top-right {
-    border-bottom: none;
-
-    @include mobile {
-      border: 1px solid $border-light;
-      order: 2; // URGENT_NOT_IMPORTANT 排第二
-    }
-  }
-
-  &.bottom-left {
-    border-right: none;
-
-    @include mobile {
-      border: 1px solid $border-light;
-      order: 3; // NOT_URGENT_IMPORTANT 排第三
-    }
-  }
-
-  &.bottom-right {
-    @include mobile {
-      border: 1px solid $border-light;
-      order: 4; // NOT_URGENT_NOT_IMPORTANT 排第四
-    }
-  }
-
-  // 拖拽悬停效果
-  &.droppable-over {
-    background-color: rgba($primary-color, 0.1);
-    border-color: $primary-color;
-    position: relative;
-  }
-}
-
-// 象限标题
-.quadrant-title {
-  position: absolute;
-  z-index: 10;
-  margin: 0;
-  font-size: $font-xs;
-  color: white;
-  font-weight: 500;
-  padding: $spacing-xs $spacing-sm;
-  border-radius: $radius-small;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  white-space: nowrap;
-  pointer-events: none;
-  
-  @include mobile {
-    position: static;
-    text-align: center;
-    margin-bottom: $spacing-sm;
-    font-size: $font-sm;
-    font-weight: bold;
-    padding: $spacing-sm;
-    border-radius: $radius-medium;
-  }
-
-  // 桌面端标题定位和颜色
-  &.top-left {
-    top: $spacing-sm;
-    right: $spacing-sm;
-    // 紧急且重要 - 红绿渐变
-    background: linear-gradient(135deg, $quadrant-urgent-important-start 0%, $quadrant-urgent-important-end 100%);
-    
-    @include mobile {
-      position: static;
-    }
-  }
-
-  &.top-right {
-    top: $spacing-sm;
-    left: $spacing-sm;
-    // 紧急不重要 - 绿色
-    background-color: $quadrant-urgent-not-important;
-    
-    @include mobile {
-      position: static;
-    }
-  }
-
-  &.bottom-left {
-    bottom: $spacing-sm;
-    right: $spacing-sm;
-    // 不紧急但重要 - 红色
-    background-color: $quadrant-important-not-urgent;
-    
-    @include mobile {
-      position: static;
-    }
-  }
-
-  &.bottom-right {
-    bottom: $spacing-sm;
-    left: $spacing-sm;
-    // 不重要且不紧急 - 灰色
-    background-color: $quadrant-not-important-not-urgent;
-    
-    @include mobile {
-      position: static;
-    }
-  }
-
-  // 拖拽目标状态
-  &.drop-target {
-    animation: pulse 1s infinite;
-    transform: scale(1.05);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    z-index: 20; // 确保在拖拽时显示在最前面
-    
-    @include mobile {
-      transform: scale(1.02); // 移动端缩放效果稍小
-    }
-  }
-}
-
-// Todo列表容器
-.todo-list {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
+  min-width: 0;
   min-height: 0;
-  padding-right: 5px;
-  margin-right: -5px;
-  @include custom-scrollbar;
-  
-  @include mobile {
-    padding-right: 0;
-    margin-right: 0;
-    // 移动端滚动优化
-    -webkit-overflow-scrolling: touch; // iOS平滑滚动
-    overscroll-behavior: contain; // 防止过度滚动
-    // 确保滚动不会干扰拖拽
-    scroll-behavior: auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow:
+    0 2px 5px -3px #14181b2e,
+    inset 0 1px 0 white;
+  transition:
+    border-color 180ms,
+    box-shadow 180ms;
+  &[data-over='true'] {
+    border-color: var(--tone);
+    box-shadow: 0 0 0 3px var(--tone-line);
   }
 }
-
-// 为桌面端第一、二象限的todo-list添加上边距
-.quadrant.top-left .todo-list,
-.quadrant.top-right .todo-list {
-  margin-top: 25px;
-
-  @include mobile {
-    margin-top: 0;
+.quadrant-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 21px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--tone-line) 54%, white);
+  background: linear-gradient(
+    105deg,
+    var(--tone-wash) 0%,
+    color-mix(in srgb, var(--tone-wash) 48%, var(--card)) 88%
+  );
+}
+.quadrant-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--tone);
+  border: 1px solid var(--tone-line);
+  background: var(--tone-tile);
+  box-shadow: inset 0 1px 0 #ffffff83;
+  svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.8;
   }
 }
-
-// 为桌面端第三、四象限的todo-list添加下边距
-.quadrant.bottom-left .todo-list,
-.quadrant.bottom-right .todo-list {
-  margin-bottom: 25px;
-
-  @include mobile {
-    margin-bottom: 0;
+.quadrant-heading {
+  min-width: 0;
+  h2 {
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+  }
+  p {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    margin-top: 3px;
   }
 }
-
-// 拖拽图标样式
-.drop-icon {
+.quadrant-code {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+.quadrant-heading .quadrant-code::after {
+  content: '';
   display: inline-block;
-  animation: bounce 0.6s ease-in-out infinite alternate;
+  width: 1px;
+  height: 9px;
+  margin-left: 7px;
+  background: var(--tone-line);
+}
+.quadrant-tools {
+  margin-left: auto;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  button {
+    width: 30px;
+    height: 30px;
+    color: var(--tone);
+  }
+  button:hover {
+    background: var(--tone-tile);
+  }
+}
+.quadrant-count {
+  display: grid;
+  place-items: center;
+  min-width: 27px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--tone-line);
+  border-radius: 8px;
+  color: var(--tone);
+  background: #ffffff94;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.quadrant-body {
+  flex: 1;
+  min-height: 0;
+  padding: 15px 18px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tone-line) transparent;
+  scroll-padding: 6px;
+  &:has(.sortable-row) {
+    padding-block: 10px;
+  }
+}
+.empty-add {
+  width: 100%;
+  height: 100%;
+  min-height: 55px;
+  gap: 14px;
+  border: 1px dashed color-mix(in srgb, var(--tone-line) 75%, var(--border));
+  border-radius: 10px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  background-color: color-mix(in srgb, var(--tone-wash) 18%, var(--card));
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--tone-line) 32%, transparent) 0.7px,
+    transparent 0.8px
+  );
+  background-size: 9px 9px;
+  &:hover,
+  &:focus-visible {
+    border-color: var(--tone);
+    color: var(--tone);
+    background-color: var(--tone-wash);
+  }
+}
+.empty-paper {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 29px;
+  color: var(--tone);
+  transition: transform 220ms var(--ease-out);
+  &::before,
+  &::after {
+    position: absolute;
+    content: '';
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--tone-line);
+    border-radius: 5px;
+  }
+  &::before {
+    background: var(--tone-tile);
+    transform: translate(-3px, 1px) rotate(-12deg);
+  }
+  &::after {
+    background: linear-gradient(140deg, #fff, var(--tone-wash));
+    transform: rotate(4deg);
+    box-shadow: 0 2px 3px #14181b11;
+  }
+  svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.7;
+  }
+}
+.empty-add:hover .empty-paper {
+  transform: translateY(-2px) rotate(-4deg);
+}
+.pending-list {
+  display: grid;
+  gap: 6px;
+}
+.pending-list + .task-stack,
+.task-stack + .task-stack {
+  margin-top: 6px;
+}
+.task-stack {
+  padding-bottom: 2px;
+}
+.stack-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 25px;
+  margin: 0 0 3px;
+  padding: 0 4px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 550;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+.stack-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.stack-chevron {
+  transition: transform 200ms var(--ease-out);
+}
+.task-stack[data-expanded='true'] .stack-chevron {
+  transform: rotate(180deg);
+}
+.stack-list {
+  display: flow-root;
+  isolation: isolate;
+}
+.task-stack[data-preview-first='false'] {
+  .stack-toggle {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    height: 30px;
+    margin: 0;
+    padding-inline: 10px;
+    border: 1px solid var(--tone-line);
+    background: color-mix(in srgb, var(--tone-wash) 45%, var(--card));
+    color: var(--tone);
+    &:hover,
+    &:focus-visible {
+      border-color: var(--tone);
+    }
+  }
+  .stack-chevron {
+    margin-inline-start: auto;
+  }
+  .stack-list {
+    overflow: clip;
+  }
+  .stack-entry:first-child {
+    margin-top: calc(var(--lip) - var(--row-height));
+  }
+  &[data-expanded='true'] .stack-entry:first-child {
+    margin-top: 4px;
+  }
+}
+.stack-entry {
+  position: relative;
+  z-index: var(--layer);
+  transform: scaleX(calc(1 - var(--depth) * 0.035));
+  transition:
+    margin-top 235ms var(--ease-out),
+    transform 235ms var(--ease-out);
+  & + & {
+    margin-top: calc(var(--lip) - var(--row-height));
+  }
+}
+.task-stack[data-expanded='true'] .stack-entry {
+  transform: none;
+  & + .stack-entry {
+    margin-top: 4px;
+  }
+}
+@media (pointer: coarse) {
+  .task-stack button.stack-toggle {
+    min-height: 40px;
+  }
 }
 
-@keyframes bounce {
-  from {
-    transform: translateY(0);
+@include mobile {
+  .quadrant {
+    height: auto;
+    min-height: 190px;
   }
-  to {
-    transform: translateY(-2px);
+  .quadrant-header {
+    padding: 15px 16px;
+    gap: 11px;
   }
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(1);
+  .quadrant-body {
+    flex: auto;
+    max-height: 315px;
+    padding: 12px 14px;
   }
-  50% {
-    transform: scale(1.05);
-  }
-  100% {
-    transform: scale(1);
-  }
-
-  @include mobile {
-    0% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.02);
-    }
-    100% {
-      transform: scale(1);
-    }
+  .empty-add {
+    height: 84px;
   }
 }

@@ -1,132 +1,59 @@
 import { useTranslation } from 'react-i18next'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { ArrowRight, Grid2X2 } from 'lucide-react'
+import { QUADRANT_DETAILS } from '@/constants/quadrants'
 import DroppableQuadrant from './DroppableQuadrant'
-import SortableItem from './SortableItem'
-import { QUADRANTS } from '../constants/quadrants'
 
-// 坐标系组件
-function CoordinateSystem({ todos, onToggleTodo, onDeleteTodo, dragOverQuadrant }) {
+const boardOrder = Object.keys(QUADRANT_DETAILS)
+
+export default function CoordinateSystem({
+  todos,
+  dragOverQuadrant,
+  arrivingId,
+  onToggleTodo,
+  onDeleteTodo,
+  onAdd,
+}) {
   const { t } = useTranslation()
-
   return (
-    <div className="coordinate-system">
-      {/* Y轴 */}
-      <div className="y-axis"></div>
-      {/* X轴 */}
-      <div className="x-axis"></div>
-
-      {/* 坐标轴标签 */}
-      <div className="axis-labels">
-        <div className="x-axis-label left">{t('axis.notImportant')}</div>
-        <div className="x-axis-label right">{t('axis.important')}</div>
-        <div className="y-axis-label top">{t('axis.urgent')}</div>
-        <div className="y-axis-label bottom">{t('axis.notUrgent')}</div>
+    <section className="matrix" aria-labelledby="matrix-heading">
+      <div className="matrix-heading">
+        <h1 id="matrix-heading">
+          <Grid2X2 />
+          {t('board.quadrants')}
+        </h1>
+        <span className="axis-key">
+          {t('axis.columns')}
+          <ArrowRight />
+        </span>
       </div>
-
-      {/* 四个象限 */}
-      <DroppableQuadrant
-        id={QUADRANTS.URGENT_NOT_IMPORTANT}
-        className="quadrant top-right"
-        title={t('quadrants.urgentNotImportant')}
-        position="top-right"
-        isDragOver={dragOverQuadrant === QUADRANTS.URGENT_NOT_IMPORTANT}
-      >
-        <SortableContext
-          items={todos[QUADRANTS.URGENT_NOT_IMPORTANT].map((todo) => todo.id)}
-          strategy={verticalListSortingStrategy}
+      <div className="coordinate-system">
+        <div
+          className="matrix-axes"
+          role="img"
+          aria-label={t('axis.directions')}
         >
-          <div className="todo-list">
-            {todos[QUADRANTS.URGENT_NOT_IMPORTANT].map((todo) => (
-              <SortableItem
-                key={todo.id}
-                todo={todo}
-                quadrant={QUADRANTS.URGENT_NOT_IMPORTANT}
-                onToggle={onToggleTodo}
-                onDelete={onDeleteTodo}
-              />
-            ))}
+          <div className="matrix-axis x-axis">
+            <span className="axis-low">{t('axis.notImportant')}</span>
+            <span className="axis-high">{t('axis.important')}</span>
           </div>
-        </SortableContext>
-      </DroppableQuadrant>
-
-      <DroppableQuadrant
-        id={QUADRANTS.URGENT_IMPORTANT}
-        className="quadrant top-left"
-        title={t('quadrants.urgentImportant')}
-        position="top-left"
-        isDragOver={dragOverQuadrant === QUADRANTS.URGENT_IMPORTANT}
-      >
-        <SortableContext
-          items={todos[QUADRANTS.URGENT_IMPORTANT].map((todo) => todo.id)}
-          strategy={verticalListSortingStrategy}
-        >
-          <div className="todo-list">
-            {todos[QUADRANTS.URGENT_IMPORTANT].map((todo) => (
-              <SortableItem
-                key={todo.id}
-                todo={todo}
-                quadrant={QUADRANTS.URGENT_IMPORTANT}
-                onToggle={onToggleTodo}
-                onDelete={onDeleteTodo}
-              />
-            ))}
+          <div className="matrix-axis y-axis">
+            <span className="axis-high">{t('axis.urgent')}</span>
+            <span className="axis-low">{t('axis.notUrgent')}</span>
           </div>
-        </SortableContext>
-      </DroppableQuadrant>
-
-      <DroppableQuadrant
-        id={QUADRANTS.NOT_URGENT_NOT_IMPORTANT}
-        className="quadrant bottom-right"
-        title={t('quadrants.notUrgentNotImportant')}
-        position="bottom-right"
-        isDragOver={dragOverQuadrant === QUADRANTS.NOT_URGENT_NOT_IMPORTANT}
-      >
-        <SortableContext
-          items={todos[QUADRANTS.NOT_URGENT_NOT_IMPORTANT].map(
-            (todo) => todo.id,
-          )}
-          strategy={verticalListSortingStrategy}
-        >
-          <div className="todo-list">
-            {todos[QUADRANTS.NOT_URGENT_NOT_IMPORTANT].map((todo) => (
-              <SortableItem
-                key={todo.id}
-                todo={todo}
-                quadrant={QUADRANTS.NOT_URGENT_NOT_IMPORTANT}
-                onToggle={onToggleTodo}
-                onDelete={onDeleteTodo}
-              />
-            ))}
-          </div>
-        </SortableContext>
-      </DroppableQuadrant>
-
-      <DroppableQuadrant
-        id={QUADRANTS.NOT_URGENT_IMPORTANT}
-        className="quadrant bottom-left"
-        title={t('quadrants.notUrgentImportant')}
-        position="bottom-left"
-        isDragOver={dragOverQuadrant === QUADRANTS.NOT_URGENT_IMPORTANT}
-      >
-        <SortableContext
-          items={todos[QUADRANTS.NOT_URGENT_IMPORTANT].map((todo) => todo.id)}
-          strategy={verticalListSortingStrategy}
-        >
-          <div className="todo-list">
-            {todos[QUADRANTS.NOT_URGENT_IMPORTANT].map((todo) => (
-              <SortableItem
-                key={todo.id}
-                todo={todo}
-                quadrant={QUADRANTS.NOT_URGENT_IMPORTANT}
-                onToggle={onToggleTodo}
-                onDelete={onDeleteTodo}
-              />
-            ))}
-          </div>
-        </SortableContext>
-      </DroppableQuadrant>
-    </div>
+        </div>
+        {boardOrder.map((id) => (
+          <DroppableQuadrant
+            key={id}
+            id={id}
+            todos={todos[id]}
+            isDragOver={dragOverQuadrant === id}
+            arrivingId={arrivingId}
+            onToggle={onToggleTodo}
+            onDelete={onDeleteTodo}
+            onAdd={onAdd}
+          />
+        ))}
+      </div>
+    </section>
   )
 }
-
-export default CoordinateSystem

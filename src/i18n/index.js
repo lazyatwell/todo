@@ -9,7 +9,7 @@ import en from './locales/en.json'
 const getStoredLanguage = () => {
   try {
     return localStorage.getItem('app-language') || 'zh'
-  } catch (error) {
+  } catch {
     return 'zh'
   }
 }

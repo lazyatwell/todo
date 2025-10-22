@@ -1,267 +1,312 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  closestCorners,
   DndContext,
-  closestCenter,
+  DragOverlay,
   KeyboardSensor,
-  PointerSensor,
-  TouchSensor,
   MouseSensor,
+  pointerWithin,
+  TouchSensor,
   useSensor,
   useSensors,
-  DragOverlay,
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-
-// 导入自定义组件
 import Toolbar from './components/Toolbar'
+import BoardOverview from './components/BoardOverview'
 import CoordinateSystem from './components/CoordinateSystem'
 import TodoDialog from './components/TodoDialog'
+import BoardAlert from './components/BoardAlert'
 import MobileDragHint from './components/MobileDragHint'
-
-// 导入hooks和工具函数
+import TodoFlight from './components/TodoFlight'
+import TodoPreview from './components/TodoPreview'
 import { useDragAndDrop } from './hooks/useDragAndDrop'
 import { loadTodosFromStorage, saveTodosToStorage } from './utils/storage'
-import { validateImportData } from './utils/dataManager'
-
-// 导入常量
-import { QUADRANTS, STORAGE_KEY } from './constants/quadrants'
-
-// 导入样式
+import { exportData, validateImportData } from './utils/dataManager'
+import { QUADRANTS } from './constants/quadrants'
 import './styles/App.scss'
 
-function App() {
-  const { t } = useTranslation()
-  const [todos, setTodos] = useState(() => loadTodosFromStorage())
-  const [showDialog, setShowDialog] = useState(false)
-  const [newTodo, setNewTodo] = useState({
-    name: '',
-    category: QUADRANTS.NOT_URGENT_NOT_IMPORTANT,
-    completed: false,
-  })
-  const [dragOverQuadrant, setDragOverQuadrant] = useState(null)
+const categories = Object.values(QUADRANTS)
+const dropAnimation = { duration: 210, easing: 'cubic-bezier(.22,.72,.19,1)' }
+const emptyDraft = {
+  name: '',
+  category: QUADRANTS.URGENT_IMPORTANT,
+  completed: false,
+}
 
-  // 使用自定义hook处理拖拽
-  const { activeTodo, handleDragStart, handleDragEnd } = useDragAndDrop(
-    todos,
-    setTodos,
-    t,
+function boardCollision(args) {
+  // A row can share its center with the surrounding quadrant.
+  if (!args.pointerCoordinates) return closestCorners(args)
+  const hits = pointerWithin(args)
+  const quadrant = hits.find(({ id }) => categories.includes(id))
+  if (!quadrant) return []
+
+  // Rows scrolled out of a quadrant can have rectangles over a neighboring one.
+  const body =
+    quadrant.data.droppableContainer.node.current.querySelector(
+      '.quadrant-body',
+    )
+  const { top, bottom } = body.getBoundingClientRect()
+  const { y } = args.pointerCoordinates
+  if (y < top || y > bottom) return [quadrant]
+  const row = hits.find(
+    ({ data }) =>
+      data.droppableContainer.data.current?.quadrant === quadrant.id,
   )
+  return [row ?? quadrant]
+}
 
-  // 处理拖拽悬停事件
-  const handleDragOver = (event) => {
-    const { over } = event
-    if (over) {
-      // 检查是否悬停在象限上
-      if (Object.values(QUADRANTS).includes(over.id)) {
-        setDragOverQuadrant(over.id)
-      } else {
-        // 如果悬停在todo项上，找到它所属的象限
-        for (const [quadrant, todoList] of Object.entries(todos)) {
-          if (todoList.find(todo => todo.id === over.id)) {
-            setDragOverQuadrant(quadrant)
-            break
-          }
-        }
-      }
-    } else {
-      setDragOverQuadrant(null)
-    }
-  }
-
-  // 处理拖拽结束时清除悬停状态
-  const handleDragEndWrapper = (event) => {
-    setDragOverQuadrant(null)
-    handleDragEnd(event)
-  }
-
-  // 监听todos变化并保存到本地存储
-  useEffect(() => {
-    saveTodosToStorage(todos)
-  }, [todos])
-
-  // 组件卸载时确保数据被保存
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      saveTodosToStorage(todos)
-    }
-
-    // 监听页面关闭/刷新事件
-    window.addEventListener('beforeunload', handleBeforeUnload)
-
-    // 清理事件监听器
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload)
-      // 组件卸载时最后一次保存
-      saveTodosToStorage(todos)
-    }
-  }, [todos])
-
-  // 传感器配置 - 针对移动端优化
+function App() {
+  const { t, i18n } = useTranslation()
+  const [todos, setTodos] = useState(loadTodosFromStorage)
+  const [showDialog, setShowDialog] = useState(false)
+  const [draft, setDraft] = useState(emptyDraft)
+  const [flight, setFlight] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [dragOverQuadrant, setDragOverQuadrant] = useState(null)
+  const addButton = useRef(null)
+  const dataButton = useRef(null)
+  const opener = useRef(null)
+  const resetDraft = useRef(false)
+  const { activeTodo, handleDragStart, handleDragEnd, handleDragCancel } =
+    useDragAndDrop(todos, setTodos, t)
   const sensors = useSensors(
-    // 鼠标传感器 - 用于桌面端
-    useSensor(MouseSensor, {
-      activationConstraint: {
-        distance: 8, // 8px的移动距离才开始拖拽
-      },
-    }),
-    // 触摸传感器 - 用于移动端
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, {
-      activationConstraint: {
-        delay: 200, // 200ms的延迟，避免与滚动冲突
-        tolerance: 8, // 8px的容错距离
-      },
+      activationConstraint: { delay: 200, tolerance: 8 },
     }),
-    // 键盘传感器 - 用于无障碍访问
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   )
 
+  useEffect(() => {
+    const save = () => saveTodosToStorage(todos)
+    save()
+    window.addEventListener('beforeunload', save)
+    return () => window.removeEventListener('beforeunload', save)
+  }, [todos])
 
-  // 添加新todo
-  const handleAddTodo = () => {
-    if (!newTodo.name.trim()) return
+  useEffect(() => {
+    document.documentElement.lang = i18n.resolvedLanguage
+    document.title = `${t('app.title')} · Quadrant`
+  }, [i18n.resolvedLanguage, t])
 
-    const todo = {
-      id: Date.now().toString(),
-      name: newTodo.name,
-      category: newTodo.category,
-      completed: newTodo.completed,
+  function openDialog(element, category) {
+    opener.current = { element, category }
+    const next = resetDraft.current ? emptyDraft : draft
+    setDraft({ ...next, category: category ?? next.category })
+    resetDraft.current = false
+    setShowDialog(true)
+  }
+
+  function restoreFocus(event) {
+    event.preventDefault()
+    const { element, category } = opener.current ?? {}
+    let target = element
+    if (element?.closest('[inert]')) {
+      target = element
+        .closest('.task-stack')
+        ?.querySelector('button.stack-toggle')
     }
+    if (!target?.isConnected) {
+      target = document.getElementById(`add-${category}`) ?? addButton.current
+    }
+    target?.focus({ preventScroll: true })
+  }
 
-    setTodos((prev) => ({
-      ...prev,
-      [newTodo.category]: [todo, ...prev[newTodo.category]],
+  function addTodo(origin) {
+    const name = draft.name.trim()
+    if (!name || !showDialog) return
+    const id =
+      crypto.randomUUID?.() ??
+      `${Date.now()}-${crypto.getRandomValues(new Uint32Array(1))[0]}`
+    const todo = { ...draft, name, id }
+    setTodos((previous) => ({
+      ...previous,
+      [todo.category]: [todo, ...previous[todo.category]],
     }))
-
-    // 重置表单并关闭对话框
-    setNewTodo({
-      name: '',
-      category: QUADRANTS.URGENT_IMPORTANT,
-      completed: false,
-    })
+    setFlight({ todo, origin })
+    resetDraft.current = true
     setShowDialog(false)
   }
 
-  // 切换todo完成状态
-  const toggleTodo = (quadrant, todoId) => {
-    setTodos((prev) => ({
-      ...prev,
-      [quadrant]: prev[quadrant]
+  const finishFlight = useCallback((id) => {
+    setFlight((current) => (current?.todo.id === id ? null : current))
+  }, [])
+
+  function toggleTodo(category, id) {
+    const keyboardFocus = document.activeElement?.matches(
+      '[role="checkbox"]:focus-visible',
+    )
+    setTodos((previous) => ({
+      ...previous,
+      [category]: previous[category]
         .map((todo) =>
-          todo.id === todoId ? { ...todo, completed: !todo.completed } : todo,
+          todo.id === id ? { ...todo, completed: !todo.completed } : todo,
         )
-        .sort((a, b) => a.completed - b.completed), // 已完成的排在后面
+        .sort((a, b) => Number(!!a.completed) - Number(!!b.completed)),
     }))
-  }
-
-  // 删除单个todo
-  const deleteTodo = (quadrant, todoId) => {
-    setTodos((prev) => ({
-      ...prev,
-      [quadrant]: prev[quadrant].filter((todo) => todo.id !== todoId),
-    }))
-  }
-
-  // 清除所有数据
-  const clearAllData = () => {
-    if (window.confirm(t('messages.clearConfirm'))) {
-      const emptyTodos = {
-        [QUADRANTS.URGENT_IMPORTANT]: [],
-        [QUADRANTS.URGENT_NOT_IMPORTANT]: [],
-        [QUADRANTS.NOT_URGENT_IMPORTANT]: [],
-        [QUADRANTS.NOT_URGENT_NOT_IMPORTANT]: [],
-      }
-      setTodos(emptyTodos)
-      localStorage.removeItem(STORAGE_KEY)
+    if (keyboardFocus) {
+      // Changing groups remounts the row. Keep keyboard navigation on the task.
+      requestAnimationFrame(() => {
+        const row = document.getElementById(`todo-${id}`)
+        const control = row?.closest('[inert]')
+          ? row.closest('.task-stack')?.querySelector('button.stack-toggle')
+          : row?.querySelector('[role="checkbox"]')
+        control?.focus()
+      })
     }
   }
 
-  // 导入数据
-  const importData = (event) => {
+  function showNotice(details, element = dataButton.current, category) {
+    opener.current = { element, category }
+    setNotice({ ...details, open: true })
+  }
+
+  function deleteTodo(category, todo, element) {
+    showNotice(
+      {
+        title: 'actions.delete',
+        description: 'messages.deleteConfirm',
+        confirm: 'actions.delete',
+        name: todo.name,
+        destructive: true,
+        action: () =>
+          setTodos((previous) => ({
+            ...previous,
+            [category]: previous[category].filter(
+              (item) => item.id !== todo.id,
+            ),
+          })),
+      },
+      element,
+      category,
+    )
+  }
+
+  function clearTodos() {
+    showNotice({
+      title: 'toolbar.clear',
+      description: 'messages.clearConfirm',
+      confirm: 'toolbar.clear',
+      destructive: true,
+      action: () =>
+        setTodos(
+          Object.fromEntries(categories.map((category) => [category, []])),
+        ),
+    })
+  }
+
+  async function importTodos(event) {
     const file = event.target.files[0]
-    if (!file) return
-
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      try {
-        const importedData = JSON.parse(e.target.result)
-        const validData = validateImportData(importedData)
-
-        if (validData) {
-          if (window.confirm(t('messages.importConfirm'))) {
-            setTodos(validData)
-          }
-        } else {
-          alert(t('messages.importFormatError'))
-        }
-      } catch (error) {
-        console.error(t('messages.loadError'), error)
-        alert(t('messages.importError'))
-      }
-    }
-    reader.readAsText(file)
-
-    // 清空input值，允许重复选择同一文件
     event.target.value = ''
+    if (!file) return
+    try {
+      const data = validateImportData(JSON.parse(await file.text()))
+      if (data) {
+        showNotice({
+          title: 'toolbar.import',
+          description: 'messages.importConfirm',
+          confirm: 'toolbar.import',
+          action: () => setTodos(data),
+        })
+      } else {
+        showNotice({
+          title: 'toolbar.import',
+          description: 'messages.importFormatError',
+        })
+      }
+    } catch {
+      showNotice({
+        title: 'toolbar.import',
+        description: 'messages.importError',
+      })
+    }
   }
 
   return (
     <div className="app">
-      {/* 顶部工具栏 */}
       <Toolbar
-        onAddTodo={() => setShowDialog(true)}
-        todos={todos}
-        onImportData={importData}
-        onClearData={clearAllData}
+        dataButtonRef={dataButton}
+        onImport={importTodos}
+        onClear={clearTodos}
+        onExport={() => {
+          try {
+            exportData(todos)
+          } catch {
+            showNotice({
+              title: 'toolbar.export',
+              description: 'messages.exportError',
+            })
+          }
+        }}
       />
-
-      {/* 坐标系容器 */}
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
-        onDragEnd={handleDragEndWrapper}
-      >
-        <CoordinateSystem 
-          todos={todos} 
-          onToggleTodo={toggleTodo}
-          onDeleteTodo={deleteTodo}
-          dragOverQuadrant={dragOverQuadrant}
+      <main className="page-width workspace">
+        <BoardOverview
+          todos={todos}
+          onAdd={openDialog}
+          addButtonRef={addButton}
         />
-
-        <DragOverlay>
-          {activeTodo ? (
-            <div className="todo-item dragging-overlay">
-              <div className="checkbox-container">
-                <input
-                  type="checkbox"
-                  checked={activeTodo.completed}
-                  className="todo-checkbox"
-                  readOnly
-                />
+        <DndContext
+          sensors={sensors}
+          collisionDetection={boardCollision}
+          onDragStart={handleDragStart}
+          onDragOver={({ over }) =>
+            setDragOverQuadrant(
+              over?.data.current?.quadrant ?? over?.id ?? null,
+            )
+          }
+          onDragEnd={(event) => {
+            setDragOverQuadrant(null)
+            handleDragEnd(event)
+          }}
+          onDragCancel={() => {
+            setDragOverQuadrant(null)
+            handleDragCancel()
+          }}
+        >
+          <CoordinateSystem
+            todos={todos}
+            dragOverQuadrant={dragOverQuadrant}
+            arrivingId={flight?.todo.id}
+            onToggleTodo={toggleTodo}
+            onDeleteTodo={deleteTodo}
+            onAdd={openDialog}
+          />
+          <DragOverlay
+            style={{ pointerEvents: 'none' }}
+            dropAnimation={
+              window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? null
+                : dropAnimation
+            }
+          >
+            {activeTodo && (
+              <div className="drag-overlay" data-tone={activeTodo.quadrant}>
+                <TodoPreview todo={activeTodo} />
               </div>
-              <div className="todo-content">
-                <span className="todo-name">{activeTodo.name}</span>
-              </div>
-            </div>
-          ) : null}
-        </DragOverlay>
-      </DndContext>
-
-      {/* 添加Todo对话框 */}
+            )}
+          </DragOverlay>
+        </DndContext>
+      </main>
       <TodoDialog
-        showDialog={showDialog}
-        newTodo={newTodo}
-        setNewTodo={setNewTodo}
-        onAdd={handleAddTodo}
-        onClose={() => setShowDialog(false)}
+        open={showDialog}
+        onOpenChange={setShowDialog}
+        draft={draft}
+        setDraft={setDraft}
+        onAdd={addTodo}
+        onCloseAutoFocus={restoreFocus}
       />
-
-      {/* 移动端拖拽提示 */}
-      <MobileDragHint />
+      <BoardAlert
+        notice={notice}
+        onClose={() => setNotice((previous) => ({ ...previous, open: false }))}
+        onCloseAutoFocus={restoreFocus}
+      />
+      {flight && <TodoFlight flight={flight} onDone={finishFlight} />}
+      {Object.values(todos).some((list) => list.length > 0) && (
+        <MobileDragHint />
+      )}
     </div>
   )
 }

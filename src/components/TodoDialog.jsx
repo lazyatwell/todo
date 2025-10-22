@@ -1,84 +1,118 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { QUADRANT_LABEL_KEYS } from '@/constants/quadrants'
+import { Check, ListPlus } from 'lucide-react'
+import { QUADRANT_DETAILS, QUADRANT_LABEL_KEYS } from '@/constants/quadrants'
+import { Button } from './ui/button'
+import { Checkbox } from './ui/checkbox'
+import { Dialog, DialogClose, DialogContent, DialogTitle } from './ui/dialog'
+import { Input } from './ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select'
+import QuadrantIcon from './QuadrantIcon'
 
-// 添加Todo对话框组件
-function TodoDialog({ showDialog, newTodo, setNewTodo, onAdd, onClose }) {
+export default function TodoDialog({
+  open,
+  onOpenChange,
+  draft,
+  setDraft,
+  onAdd,
+  onCloseAutoFocus,
+}) {
   const { t } = useTranslation()
+  const input = useRef(null)
+  function update(field, value) {
+    setDraft((previous) => ({ ...previous, [field]: value }))
+  }
 
-  if (!showDialog) return null
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    onAdd()
+  function submit(event) {
+    event.preventDefault()
+    onAdd(input.current.getBoundingClientRect())
   }
 
   return (
-    <div className="dialog-overlay">
-      <div className="dialog">
-        <h3>{t('dialog.addTodo')}</h3>
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>{t('dialog.todoName')}</label>
-            <input
-              type="text"
-              value={newTodo.name}
-              onChange={(e) => {
-                const value = e.target.value
-                if (value.length <= 50) {
-                  setNewTodo((prev) => ({ ...prev, name: value }))
-                }
-              }}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        closeLabel={t('actions.close')}
+        aria-describedby={undefined}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          input.current?.focus({ preventScroll: true })
+        }}
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
+        <div className="dialog-heading">
+          <span className="dialog-emblem">
+            <ListPlus />
+          </span>
+          <DialogTitle>{t('dialog.addTodo')}</DialogTitle>
+        </div>
+        <form onSubmit={submit} className="task-form">
+          <div className="form-field">
+            <div className="field-label">
+              <label htmlFor="todo-name">{t('dialog.todoName')}</label>
+              <span className="character-count">{draft.name.length} / 50</span>
+            </div>
+            <Input
+              ref={input}
+              id="todo-name"
+              autoComplete="off"
               placeholder={t('dialog.todoNamePlaceholder')}
+              value={draft.name}
+              onChange={(event) => update('name', event.target.value)}
               maxLength={50}
               required
             />
-            <div className="character-count">
-              {newTodo.name.length}/50
-            </div>
           </div>
-
-          <div className="form-group">
-            <label>{t('dialog.todoCategory')}</label>
-            <select
-              value={newTodo.category}
-              onChange={(e) =>
-                setNewTodo((prev) => ({ ...prev, category: e.target.value }))
-              }
+          <div className="form-field">
+            <label htmlFor="todo-category">{t('dialog.todoCategory')}</label>
+            <Select
+              value={draft.category}
+              onValueChange={(value) => update('category', value)}
             >
-              {Object.entries(QUADRANT_LABEL_KEYS).map(([key, labelKey]) => (
-                <option key={key} value={key}>
-                  {t(labelKey)}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="todo-category">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(QUADRANT_DETAILS).map(([id, { code }]) => (
+                  <SelectItem
+                    key={id}
+                    value={id}
+                    textValue={t(QUADRANT_LABEL_KEYS[id])}
+                  >
+                    <span className="quadrant-choice" data-tone={id}>
+                      <QuadrantIcon quadrant={id} size={16} />
+                      <span className="quadrant-code">{code}</span>
+                      {t(QUADRANT_LABEL_KEYS[id])}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-
-          <div className="form-group">
-            <label>
-              <input
-                type="checkbox"
-                checked={newTodo.completed}
-                onChange={(e) =>
-                  setNewTodo((prev) => ({
-                    ...prev,
-                    completed: e.target.checked,
-                  }))
-                }
-              />
-              {t('dialog.todoCompleted')}
-            </label>
+          <div className="completed-field">
+            <Checkbox
+              id="todo-completed"
+              checked={draft.completed}
+              onCheckedChange={(value) => update('completed', value === true)}
+            />
+            <label htmlFor="todo-completed">{t('dialog.todoCompleted')}</label>
           </div>
-
-          <div className="dialog-buttons">
-            <button type="button" onClick={onClose}>
-              {t('dialog.cancel')}
-            </button>
-            <button type="submit">{t('dialog.confirm')}</button>
+          <div className="dialog-footer">
+            <DialogClose asChild>
+              <Button variant="outline">{t('dialog.cancel')}</Button>
+            </DialogClose>
+            <Button type="submit" disabled={!draft.name.trim()}>
+              <Check />
+              {t('dialog.confirm')}
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   )
 }
-
-export default TodoDialog
