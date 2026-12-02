@@ -1,6 +1,7 @@
 @use '../mixins' as *;
 
 .quadrant {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -111,13 +112,20 @@
   font-variant-numeric: tabular-nums;
 }
 .quadrant-body {
+  --content-inset: 18px;
   flex: 1;
   min-height: 0;
-  padding: 15px 18px;
+  padding-block: 15px;
+  padding-inline: var(--content-inset) 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--tone-line) transparent;
   scroll-padding: 6px;
+  // Size content from the quadrant so the scrollbar fits within the end inset.
+  > * {
+    max-inline-size: calc(100cqi - 2 * var(--content-inset));
+  }
   &:has(.sortable-row) {
     padding-block: 10px;
   }
@@ -283,9 +291,10 @@
     gap: 11px;
   }
   .quadrant-body {
+    --content-inset: 14px;
     flex: auto;
     max-height: 315px;
-    padding: 12px 14px;
+    padding-block: 12px;
   }
   .empty-add {
     height: 84px;
